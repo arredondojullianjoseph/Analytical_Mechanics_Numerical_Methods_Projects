@@ -14,7 +14,7 @@ Derivation of the equation of motion:
 
 [Derivation, page 2](project_1/derivation_pg2.png)
 
-**Note:** page 2 has three inconsistencies with the code. $mR^2\ddot{\theta}$ should have a plus ($+$) $mg\cos\theta$ term rather than a minus ($-$) term. The scan writes $F_N = |mR\dot{\theta}^2 + mg\cos\theta|$, but this document and the code use a signed $F_N$ and apply the absolute value only in the friction term. The scan also names the drag constant $c$, while the code names it $k$.
+**Note:** page 2 has $mR^2\ddot{\theta}$ that should have a plus ($+$) $mg\cos\theta$ term rather than a minus ($-$) term. The scan writes $F_N = |mR\dot{\theta}^2 + mg\cos\theta|$, but this document and the code use a signed $F_N$ and apply the absolute value only with the friction term. The scan also names the drag constant $c$, while the code names it $k$.
 
 $\theta$ is measured from the bottom of the loop. 
 
