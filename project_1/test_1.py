@@ -29,3 +29,10 @@ def test_completed_lap_events_are_two_pi_apart():
     theta = S_laps[:, 0]
     assert len(theta) >= 3
     assert np.max(np.abs(np.diff(theta) - 2*np.pi)) < 1e-6
+
+def test_crossing_without_a_loop_is_not_a_lap():
+    # Released above the left vertical with no propulsion, the bead falls through it but never loops.
+    run = solve_ivp(cm.dSdt, [0, 20*cm.tau], [-np.pi/2 - 0.2, 0.0], args=(0.0,),
+                    events=cm.completed_lap, rtol=1e-8, atol=1e-8)
+    assert len(run.t_events[0]) >= 1
+    assert len(cm.forward_laps(run)[0]) == 0

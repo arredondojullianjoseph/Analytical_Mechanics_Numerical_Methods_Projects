@@ -32,7 +32,7 @@ g-force is $F_N/(mg)$.
 - **Time scale:** time windows are in units of $\tau = \sqrt{R/g}$, so that they can work for any loop size.
 - **Critical force:** the bead starts from rest at the left vertical section ($\theta = -\pi/2$). `brentq` finds the $F_p$ where the smallest $F_N$ over the top half of the first loop is exactly zero (the grazing-coaster diagnostic).
 - **Events:** each first-loop run stops when the bead clears the top half or stalls.
-- **Asymptotic g-force:** each lap is a forward crossing of the left vertical ($+2\pi$ in $\theta$, $\dot{\theta} > 0$), so a backswing through that point is not counted as a lap. Peak $F_N/(mg)$ is compared lap to lap; when consecutive laps agree, that peak is the reported g-force. The run is capped at $1000\tau$.
+- **Asymptotic g-force:** A lap is counted the first time the bead reaches each boundary $\theta = -\pi/2 + 2\pi n$, so swinging back across a boundary never adds a lap. Peak $F_N/(mg)$ is compared lap to lap; when consecutive laps agree, that peak is the reported g-force. The run is capped at $1000\tau$.
 - **Figures:** GIF and plots use the default parameters ($F_p = 10$ N, rest at the bottom) with the same $10^{-8}$ relative and absolute tolerances as the other solves. The critical-force search runs after that.
 - **Automated tests:** `project_1/test_1.py` checks the model against physics that can be worked out by hand, using pytest. The critical-force check compares the full pipeline against a closed-form result.
 
@@ -65,13 +65,14 @@ All generalized forces separately vs time: propulsion, gravity, linear drag, and
 
 ### Verification
 
-`project_1/test_1.py` runs three checks:
+`project_1/test_1.py` runs four checks:
 
 | Test | Checks |
 | --- | --- |
 | Work-energy | The change in mechanical energy equals the work done by propulsion, drag, and friction, to 1 part in $10^5$ |
 | Critical force, closed form | With $k = 0$ and $\mu = 0.10$, $F_{p,\mathrm{crit}}/(mg) = 0.541014$ from the exact solution of the linear ODE in $w = \dot\theta^2$ |
 | Lap events | Each forward lap ($+2\pi$ in $\theta$, $\dot{\theta} > 0$) is one loop |
+| Crossing without a loop | A bead that crosses the left vertical without looping completes no laps |
 
 ### Limitations
 

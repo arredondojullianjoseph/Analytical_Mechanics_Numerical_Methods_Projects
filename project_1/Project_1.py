@@ -95,9 +95,10 @@ def completed_lap(t, S, f_p):
     return np.sin((S[0] + np.pi/2) / 2)
 
 def forward_laps(run):
-    """Forward left-vertical crossings after t = 0 (theta_dot > 0)."""
-    keep = (run.t_events[0] > 0) & (run.y_events[0][:, 1] > 0)
-    return run.t_events[0][keep], run.y_events[0][keep]
+    """First time the bead reaches each lap boundary theta = -pi/2 + 2*pi*n, n >= 1."""
+    n, first = np.unique(np.rint((run.y_events[0][:, 0] + np.pi/2) / (2*np.pi)), return_index=True)
+    first = first[n >= 1]
+    return run.t_events[0][first], run.y_events[0][first]
 
 def asymptotic_g_force(f_p):
     """Peak F_N/(m g) on each lap until consecutive laps agree."""
