@@ -17,7 +17,7 @@ from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
 
 # System parameters
-m, r, g, c, mu = 1.0, 2.0, 9.81, 0.5, 0.2
+m, r, g, k, mu = 1.0, 0.50, 9.81, 0.20, 0.10
 f_p = 10
 tau = np.sqrt(r/g)       # Characteristic time scale
 eps = 1e-3/tau           # Small parameter to smooth the friction sign function
@@ -29,7 +29,7 @@ def dSdt(t, S, f_p=f_p):
     theta, omega = S
   
     # Angular acceleration. 
-    alpha = (f_p / (m*r) - (g/r)*np.sin(theta) - (c/m)*omega 
+    alpha = (f_p / (m*r) - (g/r)*np.sin(theta) - (k/m)*omega 
              - np.abs(mu*(omega**2 + (g/r)*np.cos(theta)))*np.tanh(omega/eps)) #np.tanh(omega/eps) smoothly approximates np.sign(omega)
     return [omega, alpha]
 
@@ -97,7 +97,7 @@ completed_lap.direction = -1
 
 def asymptotic_g_force(f_p):
     """Peak F_N/(m g) on each lap until consecutive laps agree."""
-    if c == 0 and mu == 0:
+    if k == 0 and mu == 0:
         raise ValueError("no dissipation: speed grows forever, so there is no asymptotic g-force")
 
     run = solve_ivp(dSdt, [0, 1000*tau], [-np.pi/2, 0.0], args=(f_p,),
@@ -164,7 +164,7 @@ if __name__ == "__main__":
     Q = r * np.array([
         np.full_like(sol.t, f_p),
         -m*g*np.sin(theta),
-        -c*v,
+        -k*v,
         -mu*np.abs(normal_force(theta, omega))*np.tanh(omega/eps)
     ])
     labels = ["propulsion Q (N·m)", "gravity Q (N·m)", "linear drag Q (N·m)", "friction Q (N·m)"]

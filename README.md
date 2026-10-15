@@ -20,7 +20,7 @@ $\theta$ is measured from the bottom of the loop.
 
 $$F_N = m\left(R\dot{\theta}^2 + g\cos\theta\right)$$
 
-$$\ddot{\theta} = \frac{F_p}{mR} - \frac{g}{R}\sin\theta - \frac{c}{m}\dot{\theta} - \mu\left|\dot{\theta}^2 + \frac{g}{R}\cos\theta\right| \mathrm{sgn}(\dot{\theta})$$
+$$\ddot{\theta} = \frac{F_p}{mR} - \frac{g}{R}\sin\theta - \frac{k}{m}\dot{\theta} - \mu\left|\dot{\theta}^2 + \frac{g}{R}\cos\theta\right| \mathrm{sgn}(\dot{\theta})$$
 
 $F_N$ is the inward normal. Friction uses $|F_N|$ because the bead stays on the wire even if $F_N$ would change sign; a coaster would have left the track at $F_N = 0$. Generalized forces are the tangential forces times $R$ (N·m).
 
@@ -38,17 +38,17 @@ g-force is $F_N/(mg)$.
 
 ### Results
 
-Defaults: $m = 1$ kg, $R = 2$ m, $g = 9.81$ m/s², $c = 0.5$ kg/s, $\mu = 0.2$, $F_p = 10$ N, starting from rest at the bottom. Those values are used to animate the motion and to plot position vs time, speed vs time, acceleration vs time, and all generalized forces (separately) vs time.
+Defaults: $m = 1.0$ kg, $R = 0.50$ m, $g = 9.81$ m/s², $k = 0.20$ kg/s, $\mu = 0.10$, $F_p = 10$ N, starting from rest at the bottom. Those values are used to animate the motion and to plot position vs time, speed vs time, acceleration vs time, and all generalized forces (separately) vs time.
 
 #### Max asymptotic g-force
 
 A separate scenario starts from rest at a vertical section of track and makes it over the top of the loop with a normal force of zero the first time around, so that if it wasn't locked to the track like a rollercoaster, it would make it around the loop without losing contact.
 
-Given those same conditions and being allowed to continue with the same propulsive force, the largest g-force the vehicle attains once in an asymptotic condition where loop by loop it is no longer gaining speed is 5.69 g.
+Given those same conditions and being allowed to continue with the same propulsive force, the largest g-force the vehicle attains once in an asymptotic condition where loop by loop it is no longer gaining speed is 7.93 g.
 
 | Quantity | Value |
 | --- | --- |
-| Largest g-force once loop by loop it is no longer gaining speed | 5.69 g |
+| Largest g-force once loop by loop it is no longer gaining speed | 7.93 g |
 
 #### Kinematics
 
@@ -77,7 +77,7 @@ All generalized forces separately vs time: propulsion, gravity, linear drag, and
 
 - The object is a point mass locked to the wire. $F_N < 0$ is allowed by the constraint; it is only used as a diagnostic when finding $F_{p,\mathrm{crit}}$.
 - Friction has no static component.
-- With $c = 0$ and $\mu = 0$ there is no asymptotic state, and the script raises an error.
+- With $k = 0$ and $\mu = 0$ there is no asymptotic state, and the script raises an error.
 - A larger $m$, $g$, $\mu$, or $R$ would need a larger $F_p$ to loop.
 
 ### Usage

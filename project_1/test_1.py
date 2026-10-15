@@ -19,7 +19,7 @@ def test_work_energy_with_all_forces():
     theta, omega = sol.y
     v = cm.r*omega
     friction = cm.mu*np.abs(cm.normal_force(theta, omega))*np.tanh(omega/cm.eps)
-    power = (cm.f_p - cm.c*v - friction)*v
+    power = (cm.f_p - cm.k*v - friction)*v
     work = cumulative_trapezoid(power, t, initial=0)
     dE = energy(theta, omega) - energy(theta[0], omega[0])
     assert np.max(np.abs(dE - work)) < 1e-5*np.max(np.abs(work))
