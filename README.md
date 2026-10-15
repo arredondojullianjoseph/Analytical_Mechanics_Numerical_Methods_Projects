@@ -14,7 +14,7 @@ Derivation of the equation of motion:
 
 [Derivation, page 2](project_1/derivation_pg2.png)
 
-**Note:** one error on page 2, $mR^2\ddot{\theta}$ should have a plus ($+$) $mg\cos\theta$ term rather than a minus ($-$) term.
+**Note:** page 2 has three inconsistencies with the code. $mR^2\ddot{\theta}$ should have a plus ($+$) $mg\cos\theta$ term rather than a minus ($-$) term. The scan writes $F_N = |mR\dot{\theta}^2 + mg\cos\theta|$, but this document and the code use a signed $F_N$ and apply the absolute value only in the friction term. The scan also names the drag constant $c$, while the code names it $k$.
 
 $\theta$ is measured from the bottom of the loop. 
 
@@ -33,8 +33,8 @@ g-force is $F_N/(mg)$.
 - **Critical force:** the bead starts from rest at the left vertical section ($\theta = -\pi/2$). `brentq` finds the $F_p$ where the smallest $F_N$ over the top half of the first loop is exactly zero (the grazing-coaster diagnostic).
 - **Events:** each first-loop run stops when the bead clears the top half or stalls.
 - **Asymptotic g-force:** each lap is $+2\pi$ in $\theta$ from the left vertical. Peak $F_N/(mg)$ is compared lap to lap; when consecutive laps agree, that peak is the reported g-force. The run is capped at $1000\tau$.
-- **Figures:** GIF and plots use the default parameters ($F_p = 10$ N, rest at the bottom). The critical-force search runs after that.
-- **Automated tests:** `project_1/test_1.py` checks the model against physics that can be worked out by hand, using pytest.
+- **Figures:** GIF and plots use the default parameters ($F_p = 10$ N, rest at the bottom) with the same $10^{-8}$ relative and absolute tolerances as the other solves. The critical-force search runs after that.
+- **Automated tests:** `project_1/test_1.py` checks the model against physics that can be worked out by hand, using pytest. The frictionless $F_{p,\mathrm{crit}}$ check is the one comparison of the full pipeline against an independent closed-form result.
 
 ### Results
 
@@ -48,6 +48,7 @@ Given those same conditions and being allowed to continue with the same propulsi
 
 | Quantity | Value |
 | --- | --- |
+| $F_{p,\mathrm{crit}}$ | 5.886 N ($0.600\,mg$) |
 | Largest g-force once loop by loop it is no longer gaining speed | 7.93 g |
 
 #### Kinematics
@@ -64,7 +65,7 @@ All generalized forces separately vs time: propulsion, gravity, linear drag, and
 
 ### Verification
 
-`project_1/test_1.py` runs four checks:
+`project_1/test_1.py` runs six checks:
 
 | Test | Checks |
 | --- | --- |
@@ -72,13 +73,16 @@ All generalized forces separately vs time: propulsion, gravity, linear drag, and
 | Work-energy | The change in mechanical energy equals the work done by propulsion, drag, and friction, to 1 part in $10^5$ |
 | Asymptotic convergence | Consecutive laps have the same peak g-force, so speed has stopped growing loop to loop |
 | First-loop grazing | At $F_{p,\mathrm{crit}}$, the smallest $F_N$ on the top half of the first loop is zero and not negative |
+| Frictionless critical force | With $k = \mu = 0$, $F_{p,\mathrm{crit}}/(mg) = 0.325850$ |
+| Lap events | Each `completed_lap` event is $+2\pi$ in $\theta$ |
 
 ### Limitations
 
 - The object is a point mass locked to the wire. $F_N < 0$ is allowed by the constraint; it is only used as a diagnostic when finding $F_{p,\mathrm{crit}}$.
 - Friction has no static component.
 - With $k = 0$ and $\mu = 0$ there is no asymptotic state, and the script raises an error.
-- A larger $m$, $g$, $\mu$, or $R$ would need a larger $F_p$ to loop.
+- The critical propulsion scales as $F_{p,\mathrm{crit}} = mg \cdot f(\mu, k\sqrt{R/g}/m)$. $R$ enters only through the drag term, so with $k = 0$ the critical force is independent of $R$. Increasing $m$ raises $mg$ but also lowers the dimensionless drag, so the net effect on $F_{p,\mathrm{crit}}$ is not obvious.
+- The consecutive-lap stop at a $10^{-4}$ relative difference assumes the peak still shrinks by a substantial factor each lap. With these parameters the difference shrinks by about 4× per lap, so the leftover error is about a third of the last difference. With lighter damping that ratio approaches 1, and the same criterion can stop before the peak has settled.
 
 ### Usage
 
@@ -89,7 +93,7 @@ cd project_1
 python Project_1.py
 ```
 
-Prints `max g-force` for the critical case and saves `circular_motion.gif`, `kinematics.png`, and `forces.png` from the default run in `project_1/`.
+Prints $F_{p,\mathrm{crit}}$ and `max g-force` for the critical case and saves `circular_motion.gif`, `kinematics.png`, and `forces.png` from the default run in `project_1/`.
 
 ### Running tests
 

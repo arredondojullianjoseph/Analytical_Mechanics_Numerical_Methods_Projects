@@ -93,7 +93,6 @@ def critical_propulsion():
 def completed_lap(t, S, f_p):
     """triggered after each +2π from the left vertical."""
     return np.sin((S[0] + np.pi/2) / 2)
-completed_lap.direction = -1
 
 def asymptotic_g_force(f_p):
     """Peak F_N/(m g) on each lap until consecutive laps agree."""
@@ -120,7 +119,8 @@ if __name__ == "__main__":
     # Default run: f_p = 10 N, rest at the bottom
     t_eval = np.linspace(0, 50*tau, 1001)
     theta0, omega0 = 0.0, 0.0
-    sol = solve_ivp(dSdt, [t_eval[0], t_eval[-1]], [theta0, omega0], t_eval=t_eval)
+    sol = solve_ivp(dSdt, [t_eval[0], t_eval[-1]], [theta0, omega0], t_eval=t_eval,
+                    rtol=1e-8, atol=1e-8)
     theta, omega = sol.y
     x, y = r*np.sin(theta), -r*np.cos(theta) # Convert polar/angular coordinates to Cartesian
 
@@ -178,4 +178,5 @@ if __name__ == "__main__":
     fig.savefig(out_dir / "forces.png", dpi=150)
 
     f_p_crit = critical_propulsion()
+    print("F_p,crit = {:.3f} N ({:.3f} mg)".format(f_p_crit, f_p_crit/(m*g)))
     print("max g-force = {:.2f} g".format(asymptotic_g_force(f_p_crit)[-1]))

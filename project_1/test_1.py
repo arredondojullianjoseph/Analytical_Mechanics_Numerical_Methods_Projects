@@ -40,3 +40,19 @@ def test_first_loop_normal_force_nonnegative_at_critical(critical_case):
     n_min = cm.lowest_normal_force(f_p_crit)
     assert n_min >= -1e-8
     assert abs(n_min) < 1e-8
+
+def test_frictionless_critical_propulsion_matches_closed_form(monkeypatch):
+    # Independent energy result: with k = mu = 0, F_p,crit / (m g) = 0.325850.
+    monkeypatch.setattr(cm, "k", 0.0)
+    monkeypatch.setattr(cm, "mu", 0.0)
+    f_p_crit = cm.critical_propulsion()
+    assert abs(f_p_crit / (cm.m * cm.g) - 0.325850) < 5e-6
+
+def test_completed_lap_events_are_two_pi_apart():
+    # Each event is one lap (+2π), not every other lap.
+    run = solve_ivp(cm.dSdt, [0, 50*cm.tau], [-np.pi/2, 0.0], args=(cm.f_p,),
+                    events=cm.completed_lap, rtol=1e-8, atol=1e-8)
+    theta = run.y_events[0][:, 0]
+    theta = theta[run.t_events[0] > 0]
+    assert len(theta) >= 3
+    assert np.max(np.abs(np.diff(theta) - 2*np.pi)) < 1e-6
