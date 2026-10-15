@@ -91,7 +91,7 @@ def critical_propulsion():
 # attain once in an asymptotic condition where loop by loop it is no
 # longer gaining speed?
 def completed_lap(t, S, f_p):
-    """triggered after each +2π from the left vertical."""
+    """Zero at every crossing of the left vertical; forward_laps decides which crossings are laps."""
     return np.sin((S[0] + np.pi/2) / 2)
 
 def forward_laps(run):
@@ -112,7 +112,7 @@ def asymptotic_g_force(f_p):
     for t0, t1 in zip(times[:-1], times[1:]):
         peak = normal_force(*run.sol(np.linspace(t0, t1, 1001))).max() / (m*g)
         peaks.append(peak)
-        if len(peaks) >= 2 and abs(peaks[-1] - peaks[-2]) < 1e-4*peaks[-1]:
+        if len(peaks) >= 2 and abs(peaks[-1] - peaks[-2]) < 1e-7*peaks[-1]:
             return peaks
     raise ValueError("laps never settled")
 
@@ -126,7 +126,7 @@ if __name__ == "__main__":
     t_eval = np.linspace(0, 50*tau, 1001)
     theta0, omega0 = 0.0, 0.0
     sol = solve_ivp(dSdt, [t_eval[0], t_eval[-1]], [theta0, omega0], t_eval=t_eval,
-                    rtol=1e-8, atol=1e-8)
+                    dense_output=True, rtol=1e-8, atol=1e-8)
     theta, omega = sol.y
     x, y = r*np.sin(theta), -r*np.cos(theta) # Convert polar/angular coordinates to Cartesian
 
@@ -138,13 +138,18 @@ if __name__ == "__main__":
     ax.add_patch(plt.Circle((0, 0), r, fill=False, linestyle="--", color="gray"))
     ball, = ax.plot([], [], "o", color="tab:red", markersize=10)
 
+    # GIF frame delays are whole hundredths of a second, so 25 fps (4/100 s per frame) plays in real time.
+    fps = 25
+    theta_anim = sol.sol(np.arange(0, t_eval[-1], 1/fps))[0]
+    x_anim, y_anim = r*np.sin(theta_anim), -r*np.cos(theta_anim)
+
     def draw_frame(frame):
         """Update function for the animation."""
-        ball.set_data([x[frame]], [y[frame]])
+        ball.set_data([x_anim[frame]], [y_anim[frame]])
         return ball,
 
-    ani = animation.FuncAnimation(fig, draw_frame, frames=range(0, len(sol.t), 4), interval=25, blit=True)
-    ani.save(out_dir / "circular_motion.gif", writer=animation.PillowWriter(fps=15))
+    ani = animation.FuncAnimation(fig, draw_frame, frames=len(theta_anim), interval=1000/fps, blit=True)
+    ani.save(out_dir / "circular_motion.gif", writer=animation.PillowWriter(fps=fps))
 
     # 2. Make plots of position vs time, speed vs time, and acceleration vs time
     v = r*omega

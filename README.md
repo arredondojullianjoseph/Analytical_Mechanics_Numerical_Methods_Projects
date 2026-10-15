@@ -33,7 +33,7 @@ g-force is $F_N/(mg)$.
 - **Critical force:** the bead starts from rest at the left vertical section ($\theta = -\pi/2$). `brentq` finds the $F_p$ where the smallest $F_N$ over the top half of the first loop is exactly zero (the grazing-coaster diagnostic).
 - **Events:** each first-loop run stops when the bead clears the top half or stalls.
 - **Asymptotic g-force:** A lap is counted the first time the bead reaches each boundary $\theta = -\pi/2 + 2\pi n$, so swinging back across a boundary never adds a lap. Peak $F_N/(mg)$ is compared lap to lap; when consecutive laps agree, that peak is the reported g-force. The run is capped at $1000\tau$.
-- **Figures:** GIF and plots use the default parameters ($F_p = 10$ N, rest at the bottom) with the same $10^{-8}$ relative and absolute tolerances as the other solves. The critical-force search runs after that.
+- **Figures:** GIF and plots use the default parameters ($F_p = 10$ N, rest at the bottom) with the same $10^{-8}$ relative and absolute tolerances as the other solves. The GIF is sampled at 25 fps from the solver's dense output, so it plays in real time. The critical-force search runs after that.
 - **Automated tests:** `project_1/test_1.py` checks the model against physics that can be worked out by hand, using pytest. The critical-force check compares the full pipeline against a closed-form result.
 
 ### Results
@@ -71,7 +71,7 @@ All generalized forces separately vs time: propulsion, gravity, linear drag, and
 | --- | --- |
 | Work-energy | The change in mechanical energy equals the work done by propulsion, drag, and friction, to 1 part in $10^5$ |
 | Critical force, closed form | With $k = 0$ and $\mu = 0.10$, $F_{p,\mathrm{crit}}/(mg) = 0.541014$ from the exact solution of the linear ODE in $w = \dot\theta^2$ |
-| Lap events | Each forward lap ($+2\pi$ in $\theta$, $\dot{\theta} > 0$) is one loop |
+| Lap events | Each counted lap is $+2\pi$ in $\theta$ |
 | Crossing without a loop | A bead that crosses the left vertical without looping completes no laps |
 
 ### Limitations
@@ -80,7 +80,7 @@ All generalized forces separately vs time: propulsion, gravity, linear drag, and
 - Friction has no static component.
 - With $k = 0$ and $\mu = 0$ there is no asymptotic state, and the script raises an error.
 - The critical propulsion scales as $F_{p,\mathrm{crit}} = mg \cdot f(\mu, k\sqrt{R/g}/m)$. $R$ enters only through the drag term, so with $k = 0$ the critical force is independent of $R$. Increasing $m$ raises $mg$ but also lowers the dimensionless drag, so the net effect on $F_{p,\mathrm{crit}}$ is not obvious.
-- The consecutive-lap stop at a $10^{-4}$ relative difference assumes the peak still shrinks by a substantial factor each lap. With these parameters the difference shrinks by about 4× per lap, so the leftover error is about a third of the last difference. With lighter damping that ratio approaches 1, and the same criterion can stop before the peak has settled.
+- The run stops when consecutive lap peaks differ by less than 1 part in $10^7$. With light damping ($k = 0.05$, $\mu = 0$) that takes about 4000 laps and lands within 0.002% of a $1000\tau$ run.
 
 ### Usage
 
