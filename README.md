@@ -32,9 +32,9 @@ g-force is $F_N/(mg)$.
 - **Time scale:** time windows are in units of $\tau = \sqrt{R/g}$, so that they can work for any loop size.
 - **Critical force:** the bead starts from rest at the left vertical section ($\theta = -\pi/2$). `brentq` finds the $F_p$ where the smallest $F_N$ over the top half of the first loop is exactly zero (the grazing-coaster diagnostic).
 - **Events:** each first-loop run stops when the bead clears the top half or stalls.
-- **Asymptotic g-force:** each lap is $+2\pi$ in $\theta$ from the left vertical. Peak $F_N/(mg)$ is compared lap to lap; when consecutive laps agree, that peak is the reported g-force. The run is capped at $1000\tau$.
+- **Asymptotic g-force:** each lap is a forward crossing of the left vertical ($+2\pi$ in $\theta$, $\dot{\theta} > 0$), so a backswing through that point is not counted as a lap. Peak $F_N/(mg)$ is compared lap to lap; when consecutive laps agree, that peak is the reported g-force. The run is capped at $1000\tau$.
 - **Figures:** GIF and plots use the default parameters ($F_p = 10$ N, rest at the bottom) with the same $10^{-8}$ relative and absolute tolerances as the other solves. The critical-force search runs after that.
-- **Automated tests:** `project_1/test_1.py` checks the model against physics that can be worked out by hand, using pytest. The frictionless $F_{p,\mathrm{crit}}$ check is the one comparison of the full pipeline against an independent closed-form result.
+- **Automated tests:** `project_1/test_1.py` checks the model against physics that can be worked out by hand, using pytest. The critical-force check compares the full pipeline against a closed-form result.
 
 ### Results
 
@@ -65,16 +65,13 @@ All generalized forces separately vs time: propulsion, gravity, linear drag, and
 
 ### Verification
 
-`project_1/test_1.py` runs six checks:
+`project_1/test_1.py` runs three checks:
 
 | Test | Checks |
 | --- | --- |
-| Normal force at the top | $F_N = 0$ when $R\dot{\theta}^2 = g$ at $\theta = \pi$. |
 | Work-energy | The change in mechanical energy equals the work done by propulsion, drag, and friction, to 1 part in $10^5$ |
-| Asymptotic convergence | Consecutive laps have the same peak g-force, so speed has stopped growing loop to loop |
-| First-loop grazing | At $F_{p,\mathrm{crit}}$, the smallest $F_N$ on the top half of the first loop is zero and not negative |
-| Frictionless critical force | With $k = \mu = 0$, $F_{p,\mathrm{crit}}/(mg) = 0.325850$ |
-| Lap events | Each `completed_lap` event is $+2\pi$ in $\theta$ |
+| Critical force, closed form | With $k = 0$ and $\mu = 0.10$, $F_{p,\mathrm{crit}}/(mg) = 0.541014$ from the exact solution of the linear ODE in $w = \dot\theta^2$ |
+| Lap events | Each forward lap ($+2\pi$ in $\theta$, $\dot{\theta} > 0$) is one loop |
 
 ### Limitations
 

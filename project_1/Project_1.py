@@ -94,6 +94,11 @@ def completed_lap(t, S, f_p):
     """triggered after each +2π from the left vertical."""
     return np.sin((S[0] + np.pi/2) / 2)
 
+def forward_laps(run):
+    """Forward left-vertical crossings after t = 0 (theta_dot > 0)."""
+    keep = (run.t_events[0] > 0) & (run.y_events[0][:, 1] > 0)
+    return run.t_events[0][keep], run.y_events[0][keep]
+
 def asymptotic_g_force(f_p):
     """Peak F_N/(m g) on each lap until consecutive laps agree."""
     if k == 0 and mu == 0:
@@ -101,7 +106,7 @@ def asymptotic_g_force(f_p):
 
     run = solve_ivp(dSdt, [0, 1000*tau], [-np.pi/2, 0.0], args=(f_p,),
                     events=completed_lap, dense_output=True, rtol=1e-8, atol=1e-8)
-    times = np.concatenate(([0.0], run.t_events[0][run.t_events[0] > 0]))
+    times = np.concatenate(([0.0], forward_laps(run)[0]))
     peaks = []
     for t0, t1 in zip(times[:-1], times[1:]):
         peak = normal_force(*run.sol(np.linspace(t0, t1, 1001))).max() / (m*g)
