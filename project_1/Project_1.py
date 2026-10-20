@@ -7,7 +7,8 @@ friction law stay in force even if a coaster would have lost contact.
 
 Running this file animates the default parameters, then finds the critical
 propulsion at which the inward normal first hits zero on the opening loop
-(the grazing-coaster diagnostic) and reports the asymptotic peak g-force.
+(the grazing-coaster diagnostic) and reports that angle and the asymptotic
+peak g-force.
 """
 
 from pathlib import Path
@@ -54,23 +55,43 @@ def stalled(t, S, f_p):
 stalled.terminal = True
 stalled.direction = -1
 
+def first_loop_top_half(f_p):
+    """
+    theta, omega on the top half of the first loop.
+    Returns None if the bead stalls before clearing the top.
+    """
+    # Start at rest on the left vertical section of the wire (theta = -pi/2)
+    run = solve_ivp(dSdt, [0, 100*tau], [-np.pi/2, 0.0], args=(f_p,), events=[passed_top, stalled],
+                    dense_output=True, rtol=1e-8, atol=1e-8)
+
+    if run.t_events[0].size == 0:
+        return None
+
+    theta_run, omega_run = run.sol(np.linspace(0, run.t_events[0][0], 1001))
+    on_top = theta_run >= np.pi/2
+    return theta_run[on_top], omega_run[on_top]
+
+
 def lowest_normal_force(f_p):
     """
     Run simulation to see if the bead makes the loop.
     Returns the minimum inward normal force over the top half of the first loop.
     """
-    # Start at rest on the left vertical section of the wire (theta = -pi/2)
-    run = solve_ivp(dSdt, [0, 100*tau], [-np.pi/2, 0.0], args=(f_p,), events=[passed_top, stalled],
-                    dense_output=True, rtol=1e-8, atol=1e-8)
-    
-    # If the 'passed_top' event didn't trigger, the bead stalled/fell
-    if run.t_events[0].size == 0:
+    top = first_loop_top_half(f_p)
+    if top is None:
         return -np.inf
-        
-    theta_run, omega_run = run.sol(np.linspace(0, run.t_events[0][0], 1001))
-  
-    # Filter for the upper portion of the loop and find the minimum normal force
-    return normal_force(theta_run, omega_run)[theta_run >= np.pi/2].min()
+    return normal_force(*top).min()
+
+
+def grazing_angle(f_p):
+    """
+    Angle from the bottom where F_N is smallest on the top half of the first loop.
+    """
+    top = first_loop_top_half(f_p)
+    if top is None:
+        raise ValueError("bead did not clear the loop")
+    theta, omega = top
+    return theta[normal_force(theta, omega).argmin()]
 
 
 def critical_propulsion():
@@ -189,5 +210,8 @@ if __name__ == "__main__":
     fig.savefig(out_dir / "forces.png", dpi=150)
 
     f_p_crit = critical_propulsion()
+    theta_zero = grazing_angle(f_p_crit)
     print("F_p,crit = {:.3f} N ({:.3f} mg)".format(f_p_crit, f_p_crit/(m*g)))
+    print("F_N = 0 at theta = {:.3f} rad ({:.1f} deg from bottom)".format(
+        theta_zero, np.degrees(theta_zero)))
     print("max g-force = {:.2f} g".format(asymptotic_g_force(f_p_crit)[-1]))

@@ -30,7 +30,7 @@ g-force is $F_N/(mg)$.
 
 - **Solver:** `solve_ivp` integrates $[\dot{\theta}, \ddot{\theta}]$. $\mathrm{sgn}(\dot{\theta})$ is smoothed to $\tanh(\dot{\theta}/\epsilon)$ so the solver doesn't stall each time $\dot{\theta}$ crosses zero.
 - **Time scale:** time windows are in units of $\tau = \sqrt{R/g}$, so that they can work for any loop size.
-- **Critical force:** the bead starts from rest at the left vertical section ($\theta = -\pi/2$). `brentq` finds the $F_p$ where the smallest $F_N$ over the top half of the first loop is exactly zero (the grazing-coaster diagnostic).
+- **Critical force:** the bead starts from rest at the left vertical section ($\theta = -\pi/2$). `brentq` finds the $F_p$ where the smallest $F_N$ over the top half of the first loop is exactly zero (the grazing-coaster diagnostic). The script also prints the angle of that sample, measured from the bottom.
 - **Events:** each first-loop run stops when the bead clears the top half or stalls.
 - **Asymptotic g-force:** A lap is counted the first time the bead reaches each boundary $\theta = -\pi/2 + 2\pi n$, so swinging back across a boundary never adds a lap. Peak $F_N/(mg)$ is compared lap to lap; when consecutive laps agree, that peak is the reported g-force. The run is capped at $1000\tau$.
 - **Figures:** GIF and plots use the default parameters ($F_p = 10$ N, rest at the bottom) with the same $10^{-8}$ relative and absolute tolerances as the other solves. The GIF is sampled at 25 fps from the solver's dense output, so it plays in real time. The critical-force search runs after that.
@@ -49,6 +49,7 @@ Given those same conditions and being allowed to continue with the same propulsi
 | Quantity | Value |
 | --- | --- |
 | $F_{p,\mathrm{crit}}$ | 5.886 N ($0.600\,mg$) |
+| First-loop $F_N = 0$ | $\theta = 2.763$ rad ($158.3^\circ$ from the bottom) |
 | Largest g-force once loop by loop it is no longer gaining speed | 7.93 g |
 
 #### Kinematics
@@ -65,13 +66,14 @@ All generalized forces separately vs time: propulsion, gravity, linear drag, and
 
 ### Verification
 
-`project_1/test_1.py` runs four checks:
+`project_1/test_1.py` runs five checks:
 
 | Test | Checks |
 | --- | --- |
 | Work-energy | The change in mechanical energy equals the work done by propulsion, drag, and friction, to 1 part in $10^5$ |
 | Critical force, closed form | With $k = 0$ and $\mu = 0.10$, $F_{p,\mathrm{crit}}/(mg) = 0.541014$ from the exact solution of the linear ODE in $w = \dot\theta^2$ |
 | Lap events | Each counted lap is $+2\pi$ in $\theta$ |
+| Grazing angle | At $F_{p,\mathrm{crit}}$, $F_N = 0$ at the reported first-loop angle, which lies on the top half |
 | Crossing without a loop | A bead that crosses the left vertical without looping completes no laps |
 
 ### Limitations
@@ -91,7 +93,7 @@ cd project_1
 python Project_1.py
 ```
 
-Prints $F_{p,\mathrm{crit}}$ and `max g-force` for the critical case and saves `circular_motion.gif`, `kinematics.png`, and `forces.png` from the default run in `project_1/`.
+Prints $F_{p,\mathrm{crit}}$, the first-loop angle where $F_N = 0$, and `max g-force` for the critical case and saves `circular_motion.gif`, `kinematics.png`, and `forces.png` from the default run in `project_1/`.
 
 ### Running tests
 

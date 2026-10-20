@@ -30,6 +30,16 @@ def test_completed_lap_events_are_two_pi_apart():
     assert len(theta) >= 3
     assert np.max(np.abs(np.diff(theta) - 2*np.pi)) < 1e-6
 
+def test_grazing_angle_is_where_normal_force_is_zero():
+    # At F_p,crit the first-loop min F_N is zero; report the angle of that sample.
+    f_p_crit = cm.critical_propulsion()
+    theta_zero = cm.grazing_angle(f_p_crit)
+    theta, omega = cm.first_loop_top_half(f_p_crit)
+    i = np.argmin(np.abs(theta - theta_zero))
+    assert np.pi/2 <= theta_zero <= 1.5*np.pi
+    assert abs(cm.normal_force(theta[i], omega[i])) < 1e-8
+
+
 def test_crossing_without_a_loop_is_not_a_lap():
     # Released above the left vertical with no propulsion, the bead falls through it but never loops.
     run = solve_ivp(cm.dSdt, [0, 20*cm.tau], [-np.pi/2 - 0.2, 0.0], args=(0.0,),
