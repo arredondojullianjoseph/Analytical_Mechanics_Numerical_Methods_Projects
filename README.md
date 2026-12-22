@@ -10,9 +10,9 @@ Solves the motion of a bead locked to a vertical circular wire of radius $R$ wit
 
 Derivation of the equation of motion:
 
-[Derivation, page 1](project_1/derivation_pg1.png)
+![Derivation, page 1](project_1/derivation_pg1.png)
 
-[Derivation, page 2](project_1/derivation_pg2.png)
+![Derivation, page 2](project_1/derivation_pg2.png)
 
 $\theta$ is measured from the bottom of the loop. 
 
